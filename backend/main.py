@@ -17,7 +17,7 @@ from exam_mode.entry_point_resolver import EntryPointError
 from project_utils.zip_extractor import extract_zip_safely, cleanup_project_dir, UnsafeZipError
 from static_analysis.generic_analyzer import analyze_generic
 from exam_mode.language_config import is_language_supported_for_execution
-from progress.db import init_db, save_submission, get_previous_submission
+from progress.db import init_db, save_submission, get_previous_submission, save_exam_submission
 from progress.diff import compare_submissions, compute_quality_score
 from auth.routes import router as auth_router
 from auth.dependencies import get_current_user_optional
@@ -216,6 +216,7 @@ def evaluate_exam(
             )
             if "error" in result:
                 raise HTTPException(status_code=400, detail=result["error"])
+            save_exam_submission(current_user["username"], code_filename, result)
             return result
         finally:
             cleanup_project_dir(project_dir)
@@ -239,4 +240,5 @@ def evaluate_exam(
         except SyntaxError as e:
             raise HTTPException(status_code=400, detail=f"Invalid {language} syntax: {e}")
 
+        save_exam_submission(current_user["username"], code_filename, result)
         return result

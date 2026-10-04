@@ -88,14 +88,29 @@ export interface ExamEvaluationResponse {
 
 export type Language = 'python' | 'java' | 'c' | 'cpp' | 'javascript' | 'ruby' | 'go' | 'php';
 
+export type SubmissionType = 'review' | 'exam';
+
 export interface HistoryEntry {
   id: number; filename: string; timestamp: string;
   total_issues: number; quality_score: number;
+  submission_type: SubmissionType;
 }
 
-export interface HistoryDetail extends HistoryEntry {
+export interface ReviewHistoryDetail extends HistoryEntry {
+  submission_type: 'review';
   issues: Issue[];
   lines_of_code: number;
+}
+
+export interface ExamHistoryDetail extends HistoryEntry {
+  submission_type: 'exam';
+  exam_data: ExamEvaluationResponse;
+}
+
+export type HistoryDetail = ReviewHistoryDetail | ExamHistoryDetail;
+
+export function isExamHistoryDetail(d: HistoryDetail): d is ExamHistoryDetail {
+  return d.submission_type === 'exam';
 }
 
 export interface AuthResponse {

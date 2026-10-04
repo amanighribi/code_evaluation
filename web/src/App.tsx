@@ -13,6 +13,7 @@ import {
   getStoredUsername, getStoredRole, clearAuth,
 } from './lib/api';
 import type { AnalyzeResponse, ExamEvaluationResponse, Language, HistoryEntry, HistoryDetail, Role } from './types/api';
+import { isExamHistoryDetail } from './types/api';
 
 type ResultState =
   | { status: 'empty' }
@@ -88,6 +89,7 @@ export default function App() {
     try {
       const data = await evaluateExam(params);
       setResult({ status: 'exam-success', data });
+      loadHistory();
     } catch (err) {
       setResult({ status: 'error', message: err instanceof ApiRequestError ? err.message : 'Grading failed.' });
     }
@@ -130,7 +132,7 @@ export default function App() {
           <section className="px-7 py-7 bg-surface-alt">
             <div className="eyebrow text-esprit-red mb-2">
               {result.status === 'history-success'
-                ? 'Past submission'
+                ? (isExamHistoryDetail(result.data) ? 'Past exam grading' : 'Past code review')
                 : activeTab === 'analyze' ? 'Review result' : 'Grading result'}
             </div>
             <h2 className="text-[19px] font-bold text-esprit-grey mb-6">
@@ -145,16 +147,18 @@ export default function App() {
             {result.status === 'analyze-success' && <AnalyzeResults data={result.data} />}
             {result.status === 'exam-success' && <ExamResults data={result.data} />}
             {result.status === 'history-success' && (
-              <AnalyzeResults
-                data={{
-                  lines_of_code: result.data.lines_of_code,
-                  num_functions: null,
-                  num_classes: null,
-                  functions: [],
-                  classes: [],
-                  issues: result.data.issues,
-                }}
-              />
+              isExamHistoryDetail(result.data)
+                ? <ExamResults data={result.data.exam_data} />
+                : <AnalyzeResults
+                    data={{
+                      lines_of_code: result.data.lines_of_code,
+                      num_functions: null,
+                      num_classes: null,
+                      functions: [],
+                      classes: [],
+                      issues: result.data.issues,
+                    }}
+                  />
             )}
           </section>
         </main>

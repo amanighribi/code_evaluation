@@ -33,12 +33,25 @@ export function HistorySidebar({ history, loading, selectedId, onSelect }: Histo
       )}
 
       {!loading && history.map((entry, i) => {
-        const previous = history[i + 1];
+        const isExam = entry.submission_type === 'exam';
+
+        const previous = history
+          .slice(i + 1)
+          .find((h) => h.filename === entry.filename && h.submission_type === entry.submission_type);
+
         let trendLabel: string | null = null;
         let trendClass = '';
-        if (previous && previous.filename === entry.filename) {
-          if (entry.quality_score < previous.quality_score) { trendLabel = '↓ improved'; trendClass = 'text-ok'; }
-          else if (entry.quality_score > previous.quality_score) { trendLabel = '↑ regressed'; trendClass = 'text-esprit-red'; }
+        if (previous) {
+          // Review: lower quality_score is better. Exam: higher grade is better.
+          const improved = isExam
+            ? entry.quality_score > previous.quality_score
+            : entry.quality_score < previous.quality_score;
+          const regressed = isExam
+            ? entry.quality_score < previous.quality_score
+            : entry.quality_score > previous.quality_score;
+
+          if (improved) { trendLabel = isExam ? '↑ improved' : '↓ improved'; trendClass = 'text-ok'; }
+          else if (regressed) { trendLabel = isExam ? '↓ regressed' : '↑ regressed'; trendClass = 'text-esprit-red'; }
           else { trendLabel = '= unchanged'; trendClass = 'text-muted'; }
         }
 
@@ -54,13 +67,27 @@ export function HistorySidebar({ history, loading, selectedId, onSelect }: Histo
             className={`border-b border-border py-3 last:border-0 cursor-pointer rounded-md px-2 -mx-2 transition-colors
               ${isSelected ? 'bg-esprit-red/5' : 'hover:bg-black/[0.02]'}`}
           >
-            <div className="font-mono text-[12.5px] text-ink truncate font-medium">{entry.filename}</div>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`text-[9.5px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0
+                  ${isExam ? 'bg-esprit-red/10 text-esprit-red' : 'bg-black/5 text-esprit-grey-light'}`}
+              >
+                {isExam ? 'Exam' : 'Review'}
+              </span>
+              <div className="font-mono text-[12.5px] text-ink truncate font-medium">{entry.filename}</div>
+            </div>
             <div className="text-[11px] text-muted mt-1">{formatDate(entry.timestamp)}</div>
             <div className="flex items-center gap-3 mt-1.5 text-[11.5px]">
-              <span className="text-esprit-grey-light">
-                {entry.total_issues} issue{entry.total_issues !== 1 ? 's' : ''}
-              </span>
-              <span className="text-muted">score {entry.quality_score}</span>
+              {isExam ? (
+                <span className="text-esprit-grey-light">grade {entry.quality_score}/20</span>
+              ) : (
+                <>
+                  <span className="text-esprit-grey-light">
+                    {entry.total_issues} issue{entry.total_issues !== 1 ? 's' : ''}
+                  </span>
+                  <span className="text-muted">score {entry.quality_score}</span>
+                </>
+              )}
               {trendLabel && <span className={trendClass}>{trendLabel}</span>}
             </div>
           </div>
