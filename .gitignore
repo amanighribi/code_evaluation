@@ -8,3 +8,13 @@ users.db
 samples/*.pdf
 samples/*.zip
 samples/gestion-station-ski/
+# Artefacts générés / binaires locaux
+cloudflared.exe
+.coverage
+coverage.xml
+htmlcov/
+.scannerwork/
+chroma_store/
+feedback_report.json
+test_project.zip
+test_exam_project.zip

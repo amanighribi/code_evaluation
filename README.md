@@ -20,8 +20,7 @@ Five layers, per the original specifications, plus an exam-correction extension:
 | 5 — Delivery | REST API | FastAPI, Swagger |
 | Exam mode | Constraint extraction, multi-language checking, sandboxed execution, holistic grading | Groq, `javalang`, Docker |
 
-See `docs/` (or Chapters 1–2 of the internship report) for full architectural detail and design rationale.
-
+Full architectural detail and design rationale are described in Chapters 1-2 of the internship report (not included in this repository).
 ## Features
 
 **Generic evaluation (`POST /analyze`)**
