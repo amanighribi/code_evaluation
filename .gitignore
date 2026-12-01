@@ -4,3 +4,7 @@ __pycache__/
 .env
 submission_history.db
 users.db
+# Sujets d'examen et jeux d'essai locaux
+samples/*.pdf
+samples/*.zip
+samples/gestion-station-ski/
